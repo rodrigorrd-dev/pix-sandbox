@@ -1,4 +1,4 @@
-# 03 — Estratégia de testes
+# 08 — Estratégia de testes
 
 Ordem de trabalho: **spec → teste com o ID da regra no `@DisplayName` → código**.
 
@@ -20,3 +20,7 @@ A interface no navegador (`frontend/public/app.js`) não tem teste automatizado:
 
 ## Limite conhecido
 Os testes das peças não sobem o `ms-pix-manager`. A compatibilidade com ele só é provada pelo ponta a ponta (job `nightly`).
+
+## Documentação
+`python3 scripts/check-docs.py` roda no job `ops` do CI: regra `BR-*` sem teste, matriz desatualizada ou documento fora do índice
+falham o build.

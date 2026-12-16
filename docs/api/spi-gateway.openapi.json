@@ -1,0 +1,197 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ms-spi-gateway",
+    "description": "Peça simulada do Pix (docs/specs). Erros em application/problem+json (RFC 9457).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:18093",
+      "description": "ambiente local (mTLS, certificado operator)"
+    }
+  ],
+  "paths": {
+    "/spi/v1/automatic/authorizations/{idRec}/{action}": {
+      "post": {
+        "tags": [
+          "automatic-authorization-controller-impl"
+        ],
+        "operationId": "decide",
+        "parameters": [
+          {
+            "name": "idRec",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/spi/v1/simulations/auto-settle": {
+      "put": {
+        "tags": [
+          "simulation-controller-impl"
+        ],
+        "operationId": "autoSettle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/br.com.pixmanager.spigateway.api.rest.simulation.dto.request.AutoSettleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/br.com.pixmanager.spigateway.api.rest.simulation.dto.response.AutoSettleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spi/v1/simulations/incoming-pix": {
+      "post": {
+        "tags": [
+          "simulation-controller-impl"
+        ],
+        "operationId": "incomingPix",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/br.com.pixmanager.spigateway.api.rest.simulation.dto.request.IncomingPixRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/br.com.pixmanager.spigateway.api.rest.simulation.dto.response.IncomingPixResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "br.com.pixmanager.spigateway.api.rest.simulation.dto.request.AutoSettleRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "title": "AutoSettleRequest"
+      },
+      "br.com.pixmanager.spigateway.api.rest.simulation.dto.response.AutoSettleResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "title": "AutoSettleResponse"
+      },
+      "br.com.pixmanager.spigateway.api.rest.simulation.dto.request.IncomingPixRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "txid": {
+            "type": "string"
+          },
+          "payerName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "amount"
+        ],
+        "title": "IncomingPixRequest"
+      },
+      "br.com.pixmanager.spigateway.api.rest.simulation.dto.response.IncomingPixResponse": {
+        "type": "object",
+        "properties": {
+          "endToEndId": {
+            "type": "string"
+          }
+        },
+        "title": "IncomingPixResponse"
+      },
+      "io.github.springwolf.core.controller.UiConfigController.UiConfig": {
+        "type": "object",
+        "properties": {
+          "initialConfig": {
+            "$ref": "#/components/schemas/io.github.springwolf.core.controller.UiConfigController.UiConfig.InitialConfig"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/io.github.springwolf.core.controller.UiConfigController.UiConfig.UiConfigGroup"
+            }
+          }
+        },
+        "title": "UiConfig"
+      },
+      "io.github.springwolf.core.controller.UiConfigController.UiConfig.InitialConfig": {
+        "type": "object",
+        "properties": {
+          "showBindings": {
+            "type": "boolean"
+          },
+          "showHeaders": {
+            "type": "boolean"
+          }
+        },
+        "title": "InitialConfig"
+      },
+      "io.github.springwolf.core.controller.UiConfigController.UiConfig.UiConfigGroup": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "title": "UiConfigGroup"
+      }
+    }
+  }
+}

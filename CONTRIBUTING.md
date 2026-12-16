@@ -125,6 +125,10 @@ O CI roda em PRs e em push nas branches `main`, `develop`, `release/**` e `hotfi
 ## Branches protegidas (Settings → Branches, para `main` **e** `develop`)
 Require a pull request (1 aprovação, *code owners*), require status checks (`services`, `frontend`, `ops`, `security`, `secrets`, `title`), branch atualizada antes do merge, bloquear force-push e exclusão, apagar branches após o merge. Em `develop` permita squash; em `main` permita só merge commit.
 
+## Documentação acompanha a mudança
+O que entra de novo (peça, rota, tópico, variável, comando) entra no **mesmo PR** no `README.md` e no documento de `docs/` do assunto.
+Rota mudou: regere `docs/api/` e a collection. Regra mudou: `python3 scripts/check-docs.py --write`.
+
 ## Wiki
 A Wiki do GitHub é **gerada** de `README.md` e `docs/**/*.md` por `scripts/build-wiki.py`, via `.github/workflows/wiki.yml`, a cada push na `main`. Não edite a Wiki direto: a edição é sobrescrita. Para pré-visualizar: `python3 scripts/build-wiki.py /tmp/wiki`.
 
