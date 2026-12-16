@@ -21,7 +21,7 @@
         <guava.version>33.7.2-jre</guava.version>             <!-- CVE-2026-102554 (HIGH), transitiva (32.0.1-jre); fora do BOM do Spring Boot -->
         <!-- fora do BOM do Spring Boot: toda versão pinada tem motivo (docs/03 §9) -->
         <avro.version>1.11.4</avro.version>
-        <confluent.version>7.9.9</confluent.version>
+        <confluent.version>8.4.1</confluent.version>
         <springdoc.version>2.8.17</springdoc.version>
         <springwolf.version>1.21.0</springwolf.version>
         <resilience4j.version>2.3.0</resilience4j.version>
