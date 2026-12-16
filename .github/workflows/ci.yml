@@ -24,7 +24,7 @@ jobs:
       matrix:
         service: [ms-core-ledger, ms-dict-gateway, ms-spi-gateway, ms-utilitarios-pix]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: maven }
       - run: mvn -B -f services/${{ matrix.service }}/pom.xml verify
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm test
@@ -45,8 +45,8 @@ jobs:
     env:
       MS_PIX_MANAGER_DIR: ${{ github.workspace }}/ms-pix-manager
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: rodrigorrd-dev/ms-pix-manager
           ref: ${{ vars.MS_REF || 'main' }}
@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Trivy — dependências, segredos e misconfig (falha em HIGH/CRITICAL com correção disponível)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -80,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - name: Gitleaks — segredos em todo o histórico
         run: |
@@ -95,7 +95,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
@@ -108,7 +108,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: maven }
       - uses: github/codeql-action/init@v3
@@ -131,7 +131,7 @@ jobs:
           - { name: ms-utilitarios-pix, context: '.', file: services/Dockerfile }
           - { name: pix-front-web, context: frontend, file: frontend/Dockerfile }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build (sem push)
         run: docker build -f ${{ matrix.file }} --build-arg SERVICE=${{ matrix.name }} -t ${{ matrix.name }}:ci ${{ matrix.context }}
       - name: Trivy — imagem (HIGH/CRITICAL com correção)
@@ -149,8 +149,8 @@ jobs:
     env:
       MS_PIX_MANAGER_DIR: ${{ github.workspace }}/ms-pix-manager
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: rodrigorrd-dev/ms-pix-manager
           ref: ${{ vars.MS_REF || 'main' }}

@@ -137,3 +137,6 @@ O workflow `automerge` liga o auto-merge em PRs com o label `automerge` (squash)
 
 ## Versões e tags (automático)
 Ninguém cria tag à mão. A cada push na `main` o workflow `release-please` calcula a próxima versão pelos Conventional Commits (`feat` → minor, `fix`/`perf` → patch, `!`/`BREAKING CHANGE` → major) e mantém aberto o PR `chore(main): release X.Y.Z` (CHANGELOG). Esse PR leva o label `automerge`; ao ser mergeado, saem a tag `vX.Y.Z` e a GitHub Release. Depois de cada release, faça merge da `main` na `develop` para trazer a versão e o CHANGELOG. Requer o secret `AUTOMERGE_TOKEN` (PAT com `repo`).
+
+## Formato do repositório
+O repositório usa objetos **SHA-256**. Precisa de Git 2.42 ou mais novo, e no CI de `actions/checkout@v7` (o v4 não consegue baixar o código).
