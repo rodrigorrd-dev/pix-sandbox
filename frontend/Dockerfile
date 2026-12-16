@@ -1,5 +1,5 @@
 # Front de teste (SÓ DEV, docs/specs/06-front-web.md). Sem dependências: não há npm install.
-FROM node:22-alpine
+FROM node:26-alpine
 RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 COPY package.json ./
