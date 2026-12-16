@@ -1,0 +1,292 @@
+{
+  "info": {
+    "name": "pix-sandbox",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "core-ledger",
+      "item": [
+        {
+          "name": "POST /ledger/v1/accounts",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18092/ledger/v1/accounts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"\",\n  \"holderName\": \"\",\n  \"initialBalance\": 10.0\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /ledger/v1/accounts/{id}",
+          "request": {
+            "method": "GET",
+            "url": "https://localhost:18092/ledger/v1/accounts/{{id}}"
+          }
+        },
+        {
+          "name": "GET /ledger/v1/accounts/{id}/statement",
+          "request": {
+            "method": "GET",
+            "url": "https://localhost:18092/ledger/v1/accounts/{{id}}/statement"
+          }
+        },
+        {
+          "name": "POST /ledger/v1/reservations",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18092/ledger/v1/reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"\",\n  \"accountId\": \"\",\n  \"amount\": 10.0,\n  \"purpose\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /ledger/v1/reservations/{key}/cancellation",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18092/ledger/v1/reservations/{{key}}/cancellation"
+          }
+        },
+        {
+          "name": "POST /ledger/v1/reservations/{key}/confirmation",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18092/ledger/v1/reservations/{{key}}/confirmation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dict-gateway",
+      "item": [
+        {
+          "name": "POST /dict/v1/entries",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18091/dict/v1/entries",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyType\": \"\",\n  \"key\": \"\",\n  \"account\": {\n    \"ispb\": \"\",\n    \"branch\": \"\",\n    \"number\": \"\",\n    \"type\": \"\"\n  },\n  \"holder\": {\n    \"documentType\": \"\",\n    \"document\": \"\",\n    \"name\": \"\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /dict/v1/entries/deletion",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18091/dict/v1/entries/deletion",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyType\": \"\",\n  \"key\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /dict/v1/entries/lookup",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18091/dict/v1/entries/lookup",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyType\": \"\",\n  \"key\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /dict/v1/funds-recoveries",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18091/dict/v1/funds-recoveries",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endToEndId\": \"\",\n  \"type\": \"\",\n  \"description\": \"\",\n  \"layer\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /dict/v1/funds-recoveries/{id}/cancellation",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18091/dict/v1/funds-recoveries/{{id}}/cancellation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "spi-gateway",
+      "item": [
+        {
+          "name": "POST /spi/v1/automatic/authorizations/{idRec}/{action}",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18093/spi/v1/automatic/authorizations/{{idRec}}/{{action}}"
+          }
+        },
+        {
+          "name": "PUT /spi/v1/simulations/auto-settle",
+          "request": {
+            "method": "PUT",
+            "url": "https://localhost:18093/spi/v1/simulations/auto-settle",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /spi/v1/simulations/incoming-pix",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18093/spi/v1/simulations/incoming-pix",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"\",\n  \"amount\": 10.0,\n  \"txid\": \"\",\n  \"payerName\": \"\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "utilitarios",
+      "item": [
+        {
+          "name": "GET /mock/v1/accounts",
+          "request": {
+            "method": "GET",
+            "url": "https://localhost:18090/mock/v1/accounts"
+          }
+        },
+        {
+          "name": "GET /mock/v1/accounts/{id}",
+          "request": {
+            "method": "GET",
+            "url": "https://localhost:18090/mock/v1/accounts/{{id}}"
+          }
+        },
+        {
+          "name": "POST /mock/v1/br-codes",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18090/mock/v1/br-codes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"\",\n  \"amount\": 10.0,\n  \"name\": \"\",\n  \"city\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /otp/v1/last",
+          "request": {
+            "method": "GET",
+            "url": "https://localhost:18090/otp/v1/last"
+          }
+        },
+        {
+          "name": "POST /otp/v1/messages",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18090/otp/v1/messages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"\",\n  \"destination\": \"\",\n  \"code\": \"\",\n  \"validForSeconds\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /qr/v2/{name}",
+          "request": {
+            "method": "GET",
+            "url": "https://localhost:18090/qr/v2/{{name}}"
+          }
+        },
+        {
+          "name": "GET /webhook-receiver/last",
+          "request": {
+            "method": "GET",
+            "url": "https://localhost:18090/webhook-receiver/last"
+          }
+        },
+        {
+          "name": "POST /webhook-receiver/{mode}/pix",
+          "request": {
+            "method": "POST",
+            "url": "https://localhost:18090/webhook-receiver/{{mode}}/pix",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\"\""
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

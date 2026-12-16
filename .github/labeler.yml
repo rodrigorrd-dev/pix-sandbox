@@ -35,7 +35,7 @@ area/front:
       - any-glob-to-any-file: ['frontend/**', 'docs/specs/06-*']
 area/contracts:
   - changed-files:
-      - any-glob-to-any-file: ['contracts/**', 'docs/02-integration-contracts.md']
+      - any-glob-to-any-file: ['contracts/**', 'docs/06-events-messaging.md']
 area/security:
   - changed-files:
       - any-glob-to-any-file: ['scripts/gen-mtls-certs.sh', 'docs/specs/05-*']
