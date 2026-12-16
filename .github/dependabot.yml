@@ -1,44 +1,35 @@
 version: 2
 updates:
   - package-ecosystem: maven
-    directory: /services/ms-core-ledger
+    directories: [/services/ms-core-ledger, /services/ms-dict-gateway, /services/ms-spi-gateway, /services/ms-utilitarios-pix]
     schedule: { interval: weekly }
+    open-pull-requests-limit: 5
     commit-message: { prefix: "chore(deps)" }
     labels: [type/dependencies]
     target-branch: develop
-  - package-ecosystem: maven
-    directory: /services/ms-dict-gateway
-    schedule: { interval: weekly }
-    commit-message: { prefix: "chore(deps)" }
-    labels: [type/dependencies]
-    target-branch: develop
-  - package-ecosystem: maven
-    directory: /services/ms-spi-gateway
-    schedule: { interval: weekly }
-    commit-message: { prefix: "chore(deps)" }
-    labels: [type/dependencies]
-    target-branch: develop
-  - package-ecosystem: maven
-    directory: /services/ms-utilitarios-pix
-    schedule: { interval: weekly }
-    commit-message: { prefix: "chore(deps)" }
-    labels: [type/dependencies]
-    target-branch: develop
+    groups:
+      maven: { patterns: ["*"] }
+    ignore:                        # major (Spring Boot 4, Java 25, Node 26) é migração planejada, como no ms-pix-manager
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
-    directory: /services
+    directories: [/services, /frontend]
     schedule: { interval: weekly }
+    open-pull-requests-limit: 5
     commit-message: { prefix: "chore(deps)" }
     labels: [type/dependencies]
     target-branch: develop
-  - package-ecosystem: docker
-    directory: /frontend
-    schedule: { interval: weekly }
-    commit-message: { prefix: "chore(deps)" }
-    labels: [type/dependencies]
-    target-branch: develop
+    groups:
+      docker: { patterns: ["*"] }
+    ignore:                        # major (Spring Boot 4, Java 25, Node 26) é migração planejada, como no ms-pix-manager
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
-    commit-message: { prefix: "chore(deps)" }
-    labels: [type/dependencies]
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "ci(deps)" }
+    labels: [type/dependencies, type/ci]
     target-branch: develop
+    groups:
+      actions: { patterns: ["*"] }

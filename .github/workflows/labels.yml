@@ -4,32 +4,33 @@ on:
   push:
     branches: [develop]
     paths: ['.github/labels.yml']
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
   workflow_dispatch:
 
 jobs:
   sync:
-    if: github.event_name != 'pull_request_target'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: crazy-max/ghaction-github-labeler@v5
         with:
           yaml-file: .github/labels.yml
           skip-delete: true
 
   label-pr:
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
     steps:
-      # pull_request_target não faz checkout do código do PR: só lê .github/labeler.yml da branch base
+      # Sem checkout. O gatilho é pull_request porque pull_request_target falha na inicialização neste repositório SHA-256;
+      # em PR de fork o token é só leitura e o label não é aplicado.
       - uses: actions/labeler@v7
         with:
           configuration-path: .github/labeler.yml

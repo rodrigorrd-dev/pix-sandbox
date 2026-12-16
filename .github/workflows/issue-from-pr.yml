@@ -1,9 +1,10 @@
 # Todo PR feat/fix/perf sem issue vinculada ganha uma issue criada automaticamente (e "Closes #N" no corpo do PR),
 # para que o trabalho apareça no quadro e a issue feche sozinha no merge. Docs, chore, ci, test etc. não geram issue.
-# Segurança: pull_request_target roda no código da base e NUNCA faz checkout do PR; título e corpo só são lidos como dados.
+# Segurança: nunca faz checkout do PR; título e corpo só são lidos como dados. O gatilho é pull_request (e não
+# pull_request_target, que falha na inicialização neste repositório SHA-256): PR de fork tem token só leitura.
 name: issue-from-pr
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, edited]
 
 permissions:
