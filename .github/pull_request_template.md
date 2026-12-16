@@ -1,3 +1,6 @@
+## Documentação
+- [ ] README e `docs/` atualizados com o que mudou (`python3 scripts/check-docs.py` verde)
+
 ## O que muda e por quê
 <!-- Link da issue: Closes #123 -->
 

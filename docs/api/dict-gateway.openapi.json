@@ -1,0 +1,327 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ms-dict-gateway",
+    "description": "Peça simulada do Pix (docs/specs). Erros em application/problem+json (RFC 9457).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:18091",
+      "description": "ambiente local (mTLS, certificado operator)"
+    }
+  ],
+  "paths": {
+    "/dict/v1/entries": {
+      "post": {
+        "tags": [
+          "dict-key-controller-impl"
+        ],
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterKeyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dict/v1/entries/deletion": {
+      "post": {
+        "tags": [
+          "dict-key-controller-impl"
+        ],
+        "operationId": "delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/dict/v1/entries/lookup": {
+      "post": {
+        "tags": [
+          "dict-key-controller-impl"
+        ],
+        "operationId": "lookup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupKeyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dict/v1/funds-recoveries": {
+      "post": {
+        "tags": [
+          "funds-recovery-controller-impl"
+        ],
+        "operationId": "open",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundsRecoveryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundsRecoveryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dict/v1/funds-recoveries/{id}/cancellation": {
+      "post": {
+        "tags": [
+          "funds-recovery-controller-impl"
+        ],
+        "operationId": "cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FundsRecoveryRequest": {
+        "type": "object",
+        "properties": {
+          "endToEndId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "endToEndId"
+        ]
+      },
+      "FundsRecoveryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "AccountRequest": {
+        "type": "object",
+        "properties": {
+          "ispb": {
+            "type": "string",
+            "minLength": 1
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "branch",
+          "ispb",
+          "number",
+          "type"
+        ]
+      },
+      "HolderRequest": {
+        "type": "object",
+        "properties": {
+          "documentType": {
+            "type": "string"
+          },
+          "document": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "document",
+          "name"
+        ]
+      },
+      "RegisterKeyRequest": {
+        "type": "object",
+        "properties": {
+          "keyType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountRequest"
+          },
+          "holder": {
+            "$ref": "#/components/schemas/HolderRequest"
+          }
+        },
+        "required": [
+          "account",
+          "holder",
+          "key",
+          "keyType"
+        ]
+      },
+      "RegisterKeyResponse": {
+        "type": "object",
+        "properties": {
+          "cid": {
+            "type": "string"
+          },
+          "registeredAt": {
+            "type": "string"
+          }
+        }
+      },
+      "KeyRequest": {
+        "type": "object",
+        "properties": {
+          "keyType": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "ispb": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "LookupKeyResponse": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "$ref": "#/components/schemas/Owner"
+          },
+          "account": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "ownershipDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Owner": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

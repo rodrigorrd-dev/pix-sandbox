@@ -1,0 +1,338 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ms-core-ledger",
+    "description": "Peça simulada do Pix (docs/specs). Erros em application/problem+json (RFC 9457).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:18092",
+      "description": "ambiente local (mTLS, certificado operator)"
+    }
+  ],
+  "paths": {
+    "/ledger/v1/accounts": {
+      "post": {
+        "tags": [
+          "account-controller-impl"
+        ],
+        "operationId": "open",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/br.com.pixmanager.ledger.api.rest.account.dto.request.OpenAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/br.com.pixmanager.ledger.api.rest.account.dto.response.AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ledger/v1/accounts/{id}": {
+      "get": {
+        "tags": [
+          "account-controller-impl"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/br.com.pixmanager.ledger.api.rest.account.dto.response.AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ledger/v1/accounts/{id}/statement": {
+      "get": {
+        "tags": [
+          "account-controller-impl"
+        ],
+        "operationId": "statement",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/br.com.pixmanager.ledger.api.rest.account.dto.response.PostingResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ledger/v1/reservations": {
+      "post": {
+        "tags": [
+          "reservation-controller-impl"
+        ],
+        "operationId": "reserve",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/br.com.pixmanager.ledger.api.rest.reservation.dto.request.ReserveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/br.com.pixmanager.ledger.api.rest.reservation.dto.response.ReservationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ledger/v1/reservations/{key}/cancellation": {
+      "post": {
+        "tags": [
+          "reservation-controller-impl"
+        ],
+        "operationId": "cancel",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/br.com.pixmanager.ledger.api.rest.reservation.dto.response.ReservationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ledger/v1/reservations/{key}/confirmation": {
+      "post": {
+        "tags": [
+          "reservation-controller-impl"
+        ],
+        "operationId": "confirm",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/br.com.pixmanager.ledger.api.rest.reservation.dto.response.ReservationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "br.com.pixmanager.ledger.api.rest.reservation.dto.request.ReserveRequest": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "purpose": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "amount",
+          "idempotencyKey"
+        ],
+        "title": "ReserveRequest"
+      },
+      "br.com.pixmanager.ledger.api.rest.reservation.dto.response.ReservationResponse": {
+        "type": "object",
+        "properties": {
+          "ledgerRef": {
+            "type": "string"
+          }
+        },
+        "title": "ReservationResponse"
+      },
+      "br.com.pixmanager.ledger.api.rest.account.dto.request.OpenAccountRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "holderName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "initialBalance": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "accountId",
+          "holderName",
+          "initialBalance"
+        ],
+        "title": "OpenAccountRequest"
+      },
+      "br.com.pixmanager.ledger.api.rest.account.dto.response.AccountResponse": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "holderName": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "held": {
+            "type": "string"
+          },
+          "available": {
+            "type": "string"
+          }
+        },
+        "title": "AccountResponse"
+      },
+      "io.github.springwolf.core.controller.UiConfigController.UiConfig": {
+        "type": "object",
+        "properties": {
+          "initialConfig": {
+            "$ref": "#/components/schemas/io.github.springwolf.core.controller.UiConfigController.UiConfig.InitialConfig"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/io.github.springwolf.core.controller.UiConfigController.UiConfig.UiConfigGroup"
+            }
+          }
+        },
+        "title": "UiConfig"
+      },
+      "io.github.springwolf.core.controller.UiConfigController.UiConfig.InitialConfig": {
+        "type": "object",
+        "properties": {
+          "showBindings": {
+            "type": "boolean"
+          },
+          "showHeaders": {
+            "type": "boolean"
+          }
+        },
+        "title": "InitialConfig"
+      },
+      "io.github.springwolf.core.controller.UiConfigController.UiConfig.UiConfigGroup": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "title": "UiConfigGroup"
+      },
+      "br.com.pixmanager.ledger.api.rest.account.dto.response.PostingResponse": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "title": "PostingResponse"
+      }
+    }
+  }
+}

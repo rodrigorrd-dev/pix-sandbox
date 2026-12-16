@@ -51,6 +51,8 @@ jobs:
           repository: rodrigorrd-dev/ms-pix-manager
           ref: ${{ vars.MS_REF || 'main' }}
           path: ms-pix-manager
+      - name: Documentação em dia (regras, matriz e índice)
+        run: python3 scripts/check-docs.py
       - name: Compose válido
         run: docker compose config -q
       - name: Contrato de eventos igual ao do ms (só avisa)
