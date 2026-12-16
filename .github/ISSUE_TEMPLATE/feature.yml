@@ -1,0 +1,16 @@
+name: Funcionalidade / mudança de comportamento
+description: Nova capacidade ou alteração de regra (começa pela spec em docs/specs)
+labels: [type/feature, status/triage]
+body:
+  - type: textarea
+    id: problema
+    attributes: { label: Problema / necessidade }
+    validations: { required: true }
+  - type: textarea
+    id: spec
+    attributes: { label: Impacto na spec, description: "Regras BR-* afetadas ou novas, cenário Gherkin, contrato (HTTP/Avro) que muda. Contrato de evento muda primeiro no ms-pix-manager." }
+    validations: { required: true }
+  - type: textarea
+    id: aceite
+    attributes: { label: Critérios de aceite }
+    validations: { required: true }

@@ -1,0 +1,109 @@
+spring:
+  application:
+    name: ms-utilitarios-pix
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  jackson:
+    default-property-inclusion: non_null
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+server:
+  port: ${SERVER_PORT:18090}
+  error:
+    include-message: never
+    include-stacktrace: never
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS:health,info,prometheus}
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: ms-utilitarios-pix
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:0.1}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:14318/v1/traces}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 50
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 5
+        record-exceptions:
+          - br.com.pixmanager.utilitarios.shared.exception.IntegrationException
+          - org.springframework.web.client.ResourceAccessException
+        ignore-exceptions:
+          - br.com.pixmanager.utilitarios.shared.exception.BusinessException
+    instances:
+      core-ledger:
+        base-config: default
+      dict-gateway:
+        base-config: default
+
+pix:
+  errors:
+    base-type-uri: ${PIX_ERROR_BASE_TYPE_URI:https://errors.pixmanager.example/}
+  utilities:
+    ispb: ${PIX_ISPB:}
+    external-port: ${TLS_PORT:18443}                 # webhook e QR (terceiros): TLS sem certificado de cliente
+    certificate: ${TLS_CERTIFICATE:../../docker/mocks/dev-cert.pem}
+    private-key: ${TLS_PRIVATE_KEY:../../docker/mocks/dev-key.pem}
+    ledger-url: ${CORE_LEDGER_URL:http://localhost:18092}
+    dict-url: ${DICT_GATEWAY_URL:http://localhost:18091}
+    webhook-signing-key-base64: ${PIX_WEBHOOK_SIGNING_KEY:}
+    load-on-startup: ${PIX_LOAD_MOCK_DATA:true}
+
+---
+# Profile `mtls` (docs/specs/05-mtls.md): as variáveis são secretas e OBRIGATÓRIAS (sem default, de propósito).
+spring:
+  config:
+    activate:
+      on-profile: mtls
+    import: optional:configtree:/run/secrets/     # Docker secrets: nome do arquivo = nome da variável
+  ssl:
+    bundle:
+      pem:
+        pix:
+          keystore:
+            certificate: ${PIX_MTLS_CERTIFICATE}
+            private-key: ${PIX_MTLS_PRIVATE_KEY}
+            private-key-password: ${PIX_MTLS_PRIVATE_KEY_PASSWORD}
+          truststore:
+            certificate: ${PIX_MTLS_CA}
+  http:
+    client:
+      ssl:
+        bundle: pix                               # apresenta o certificado nas chamadas de saída
+server:
+  ssl:
+    bundle: pix
+    client-auth: need
+management:
+  server:
+    port: 8081                                    # health sem certificado, porta não publicada
+    ssl:
+      enabled: false
+pix:
+  mtls:
+    allowed-clients: pix-manager,spi-gateway,operator

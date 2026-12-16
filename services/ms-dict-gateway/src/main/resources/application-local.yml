@@ -1,0 +1,16 @@
+# Perfil local: SOMENTE desenvolvimento. Valores de exemplo, jamais usar fora daqui.
+spring:
+  datasource:
+    password: ${DB_PASSWORD:pix_local_only}
+pix:
+  dict:
+    external-fallback: ${DICT_EXTERNAL_FALLBACK:true}   # chave desconhecida = "outro banco"
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+management:
+  tracing:
+    sampling:
+      probability: 1.0

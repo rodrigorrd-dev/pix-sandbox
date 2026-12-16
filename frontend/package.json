@@ -1,0 +1,13 @@
+{
+  "name": "pix-front-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tela de teste do fluxo Pix (só desenvolvimento) - docs/specs/06-front-web.md",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test --test-timeout=30000 --experimental-test-coverage --test-coverage-exclude=test/** --test-coverage-lines=90 --test-coverage-branches=80 test/*.test.mjs",
+    "flow": "node src/run-flow.mjs"
+  }
+}

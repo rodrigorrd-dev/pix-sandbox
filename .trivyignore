@@ -1,0 +1,5 @@
+# Risco aceito, com prazo (o mesmo do ms-pix-manager): o Spring Framework 6.2.x (Spring Boot 3.5.16) não recebeu correção; só a 7.0.9
+# (Spring Boot 4). Reavaliar ao migrar ou até a data de expiração.
+# As peças não usam XsltView nem Server-Sent Events (SseEmitter / text/event-stream), que são os vetores dos dois CVEs.
+CVE-2026-47884 exp:2026-12-31
+CVE-2026-47890 exp:2026-12-31

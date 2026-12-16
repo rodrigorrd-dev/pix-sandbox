@@ -1,0 +1,47 @@
+# Rotulagem automática de PR (actions/labeler@v5): tipo pelo nome da branch, área pelos arquivos.
+type/feature:
+  - head-branch: ['^feature/']
+type/hotfix:
+  - head-branch: ['^hotfix/']
+type/release:
+  - head-branch: ['^release/']
+type/bug:
+  - head-branch: ['^bugfix/', '^fix/']
+type/dependencies:
+  - head-branch: ['^dependabot/']
+type/docs:
+  - changed-files:
+      - any-glob-to-all-files: ['docs/**', '*.md']
+type/ci:
+  - changed-files:
+      - any-glob-to-all-files: ['.github/**']
+type/test:
+  - changed-files:
+      - any-glob-to-all-files: ['services/*/src/test/**', 'frontend/test/**']
+area/spi:
+  - changed-files:
+      - any-glob-to-any-file: ['services/ms-spi-gateway/**', 'docs/specs/01-*']
+area/ledger:
+  - changed-files:
+      - any-glob-to-any-file: ['services/ms-core-ledger/**', 'docs/specs/02-*']
+area/dict:
+  - changed-files:
+      - any-glob-to-any-file: ['services/ms-dict-gateway/**', 'docs/specs/03-*']
+area/utilitarios:
+  - changed-files:
+      - any-glob-to-any-file: ['services/ms-utilitarios-pix/**', 'docs/specs/04-*']
+area/front:
+  - changed-files:
+      - any-glob-to-any-file: ['frontend/**', 'docs/specs/06-*']
+area/contracts:
+  - changed-files:
+      - any-glob-to-any-file: ['contracts/**', 'docs/02-integration-contracts.md']
+area/security:
+  - changed-files:
+      - any-glob-to-any-file: ['scripts/gen-mtls-certs.sh', 'docs/specs/05-*']
+area/ops:
+  - changed-files:
+      - any-glob-to-any-file: ['docker-compose.yml', 'compose/**', 'scripts/**', 'up.sh', 'services/Dockerfile']
+area/docs:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md']

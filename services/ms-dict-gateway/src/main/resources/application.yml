@@ -1,0 +1,102 @@
+spring:
+  application:
+    name: ms-dict-gateway
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:55432/dictgateway}
+    username: ${DB_USERNAME:pix}
+    password: ${DB_PASSWORD:}                       # sem default: hml/prd exigem o segredo; o profile local o define
+    hikari:
+      pool-name: dictgateway-pool
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:3000}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jackson:
+    default-property-inclusion: non_null
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+server:
+  port: ${SERVER_PORT:18091}
+  error:
+    include-message: never
+    include-stacktrace: never
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS:health,info,prometheus}
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: ms-dict-gateway
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:0.1}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:14318/v1/traces}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+pix:
+  errors:
+    base-type-uri: ${PIX_ERROR_BASE_TYPE_URI:https://errors.pixmanager.example/}
+  dict:
+    external-fallback: ${DICT_EXTERNAL_FALLBACK:false}
+
+---
+# Profile `mtls` (docs/specs/05-mtls.md): as variáveis são secretas e OBRIGATÓRIAS (sem default, de propósito).
+spring:
+  config:
+    activate:
+      on-profile: mtls
+    import: optional:configtree:/run/secrets/     # Docker secrets: nome do arquivo = nome da variável
+  ssl:
+    bundle:
+      pem:
+        pix:
+          keystore:
+            certificate: ${PIX_MTLS_CERTIFICATE}
+            private-key: ${PIX_MTLS_PRIVATE_KEY}
+            private-key-password: ${PIX_MTLS_PRIVATE_KEY_PASSWORD}
+          truststore:
+            certificate: ${PIX_MTLS_CA}
+  http:
+    client:
+      ssl:
+        bundle: pix                               # apresenta o certificado nas chamadas de saída
+server:
+  ssl:
+    bundle: pix
+    client-auth: need
+management:
+  server:
+    port: 8081                                    # health sem certificado, porta não publicada
+    ssl:
+      enabled: false
+pix:
+  mtls:
+    allowed-clients: pix-manager,utilitarios,operator

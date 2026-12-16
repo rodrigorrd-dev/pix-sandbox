@@ -1,0 +1,26 @@
+# Ajustes no compose do ms para usar as peças deste repositório. Só desenvolvimento.
+# Os caminhos relativos daqui são resolvidos a partir da pasta do ms; os secrets são declarados no docker-compose.yml do sandbox.
+services:
+  mocks:
+    profiles: [mocks-do-ms]        # os mocks Python do ms ficam de fora: o ms-utilitarios-pix assume o nome `mocks` na rede
+
+  app:
+    depends_on: !override
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+      schema-registry: { condition: service_healthy }
+      utilitarios: { condition: service_healthy }
+      core-ledger: { condition: service_healthy }
+      dict-gateway: { condition: service_healthy }
+    secrets:
+      - { source: mtls_ca, target: PIX_MTLS_CA }
+      - { source: mtls_password, target: PIX_MTLS_PRIVATE_KEY_PASSWORD }
+      - { source: pix-manager_crt, target: PIX_MTLS_CERTIFICATE }
+      - { source: pix-manager_key, target: PIX_MTLS_PRIVATE_KEY }
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local},mtls
+      DICT_GATEWAY_URL: https://dict-gateway:18091
+      CORE_LEDGER_URL: https://core-ledger:18092
+      PIX_AUTOMATIC_GATEWAY_URL: https://spi-gateway:18093
+      PIX_OTP_GATEWAY_URL: https://mocks:18090

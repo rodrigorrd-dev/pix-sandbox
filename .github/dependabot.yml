@@ -1,0 +1,44 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /services/ms-core-ledger
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    labels: [type/dependencies]
+    target-branch: develop
+  - package-ecosystem: maven
+    directory: /services/ms-dict-gateway
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    labels: [type/dependencies]
+    target-branch: develop
+  - package-ecosystem: maven
+    directory: /services/ms-spi-gateway
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    labels: [type/dependencies]
+    target-branch: develop
+  - package-ecosystem: maven
+    directory: /services/ms-utilitarios-pix
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    labels: [type/dependencies]
+    target-branch: develop
+  - package-ecosystem: docker
+    directory: /services
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    labels: [type/dependencies]
+    target-branch: develop
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    labels: [type/dependencies]
+    target-branch: develop
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    commit-message: { prefix: "chore(deps)" }
+    labels: [type/dependencies]
+    target-branch: develop

@@ -1,0 +1,202 @@
+# Ambiente completo com um comando: ./up.sh   (ou: ./scripts/gen-mtls-certs.sh && docker compose up -d --build)
+#
+# Infra e app vêm do docker-compose.yml do ms-pix-manager, clonado AO LADO deste repositório (ou em MS_PIX_MANAGER_DIR).
+# Aqui entram as peças simuladas e a tela de teste; compose/ms-override.yml liga o app a elas, com mTLS.
+name: pix-manager
+
+include:
+  - path:
+      - ${MS_PIX_MANAGER_DIR:-../ms-pix-manager}/docker-compose.yml
+      - ./compose/ms-override.yml
+    project_directory: ${MS_PIX_MANAGER_DIR:-../ms-pix-manager}
+
+services:
+  # ---------------------------------------------------------------------------
+  # Peças externas SIMULADAS (docs/specs) — em hml/prd são sistemas reais
+  # ---------------------------------------------------------------------------
+  db-init:                                             # cria os bancos das peças (idempotente, vale também p/ volume já existente)
+    image: postgres:16-alpine
+    container_name: pix-db-init
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-pix_local_only}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        for db in coreledger dictgateway; do
+          psql -h postgres -U ${POSTGRES_USER:-pix} -d ${POSTGRES_DB:-pixmanager} -tAc "SELECT 1 FROM pg_database WHERE datname='$$db'" | grep -q 1 \
+            || psql -h postgres -U ${POSTGRES_USER:-pix} -d ${POSTGRES_DB:-pixmanager} -c "CREATE DATABASE $$db"
+        done
+    restart: "no"
+
+  core-ledger:
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: ms-core-ledger } }
+    image: ms-core-ledger:local
+    container_name: pix-core-ledger
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      kafka-init: { condition: service_completed_successfully }
+      schema-registry: { condition: service_healthy }
+    secrets:
+      - { source: mtls_ca, target: PIX_MTLS_CA }
+      - { source: mtls_password, target: PIX_MTLS_PRIVATE_KEY_PASSWORD }
+      - { source: core-ledger_crt, target: PIX_MTLS_CERTIFICATE }
+      - { source: core-ledger_key, target: PIX_MTLS_PRIVATE_KEY }
+    environment:
+      SPRING_PROFILES_ACTIVE: local,mtls
+      OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+      DB_URL: jdbc:postgresql://postgres:5432/coreledger
+      DB_USERNAME: ${POSTGRES_USER:-pix}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-pix_local_only}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      KAFKA_AUTO_CREATE_RETRY_TOPICS: "true"     # tópicos -retry-N e .dlt dos consumers (o broker não auto-cria)
+    ports: ["${CORE_LEDGER_PORT:-18092}:18092"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  dict-gateway:
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: ms-dict-gateway } }
+    image: ms-dict-gateway:local
+    container_name: pix-dict-gateway
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    secrets:
+      - { source: mtls_ca, target: PIX_MTLS_CA }
+      - { source: mtls_password, target: PIX_MTLS_PRIVATE_KEY_PASSWORD }
+      - { source: dict-gateway_crt, target: PIX_MTLS_CERTIFICATE }
+      - { source: dict-gateway_key, target: PIX_MTLS_PRIVATE_KEY }
+    environment:
+      SPRING_PROFILES_ACTIVE: local,mtls
+      OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+      DB_URL: jdbc:postgresql://postgres:5432/dictgateway
+      DB_USERNAME: ${POSTGRES_USER:-pix}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-pix_local_only}
+    ports: ["${DICT_GATEWAY_PORT:-18091}:18091"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  spi-gateway:
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: ms-spi-gateway } }
+    image: ms-spi-gateway:local
+    container_name: pix-spi-gateway
+    depends_on:
+      utilitarios: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+      schema-registry: { condition: service_healthy }
+    secrets:
+      - { source: mtls_ca, target: PIX_MTLS_CA }
+      - { source: mtls_password, target: PIX_MTLS_PRIVATE_KEY_PASSWORD }
+      - { source: spi-gateway_crt, target: PIX_MTLS_CERTIFICATE }
+      - { source: spi-gateway_key, target: PIX_MTLS_PRIVATE_KEY }
+    environment:
+      SPRING_PROFILES_ACTIVE: local,mtls
+      OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      KAFKA_AUTO_CREATE_RETRY_TOPICS: "true"     # tópicos -retry-N e .dlt dos consumers (o broker não auto-cria)
+      PIX_ISPB: ${PIX_ISPB:-12345678}
+      PIX_UTILITIES_URL: https://mocks:18090
+    ports: ["${SPI_GATEWAY_PORT:-18093}:18093"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  utilitarios:
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: ms-utilitarios-pix } }
+    image: ms-utilitarios-pix:local
+    container_name: pix-utilitarios
+    depends_on:
+      core-ledger: { condition: service_healthy }
+      dict-gateway: { condition: service_healthy }
+    secrets:
+      - { source: mtls_ca, target: PIX_MTLS_CA }
+      - { source: mtls_password, target: PIX_MTLS_PRIVATE_KEY_PASSWORD }
+      - { source: utilitarios_crt, target: PIX_MTLS_CERTIFICATE }
+      - { source: utilitarios_key, target: PIX_MTLS_PRIVATE_KEY }
+    environment:
+      SPRING_PROFILES_ACTIVE: local,mtls
+      OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+      TLS_PORT: 8443
+      TLS_CERTIFICATE: /certs/dev-cert.pem
+      TLS_PRIVATE_KEY: /certs/dev-key.pem
+      PIX_ISPB: ${PIX_ISPB:-12345678}
+      CORE_LEDGER_URL: https://core-ledger:18092
+      DICT_GATEWAY_URL: https://dict-gateway:18091
+      PIX_WEBHOOK_SIGNING_KEY: ${PIX_WEBHOOK_SIGNING_KEY:-ZGV2LXdlYmhvb2stc2lnbmluZy1rZXktMzItYnl0ZXMhIQ==}
+    ports: ["${MOCKS_PORT:-18090}:18090", "${MOCKS_TLS_PORT:-18443}:8443"]
+    user: "0:0"                  # dev-key.pem pode estar 0600 no host (o mock anterior também rodava como root); SÓ dev
+    volumes: ["./docker/mocks:/certs:ro"]
+    networks:
+      default:
+        aliases: [mocks]          # nome usado pelo certificado de dev e pelas URLs de webhook/QR
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  web:                                                 # tela de teste do fluxo (SÓ DEV, docs/specs/06-front-web.md)
+    build: ./frontend
+    image: pix-front-web:local
+    container_name: pix-web
+    depends_on:
+      app: { condition: service_healthy }
+      core-ledger: { condition: service_healthy }
+      spi-gateway: { condition: service_healthy }
+      utilitarios: { condition: service_healthy }
+    secrets:
+      - { source: mtls_ca, target: PIX_MTLS_CA }
+      - { source: mtls_password, target: PIX_MTLS_PRIVATE_KEY_PASSWORD }
+      - { source: operator_crt, target: PIX_MTLS_CERTIFICATE }
+      - { source: operator_key, target: PIX_MTLS_PRIVATE_KEY }
+    environment:
+      PIX_API_URL: http://app:8080
+      LEDGER_URL: https://core-ledger:18092
+      SPI_URL: https://spi-gateway:18093
+      UTILITIES_URL: https://mocks:18090
+      KEYCLOAK_TOKEN_URL: http://keycloak:8080/realms/pix/protocol/openid-connect/token
+      KEYCLOAK_PUBLIC_HOST: localhost:${KEYCLOAK_PORT:-18180}   # mesmo emissor do OAUTH2_ISSUER_URI do app
+    ports: ["127.0.0.1:${WEB_PORT:-18000}:3000"]        # só na máquina local: quem alcança a tela movimenta o dinheiro fictício
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+# Pares de chaves do mTLS, gerados por scripts/gen-mtls-certs.sh (SÓ dev; docs/specs/05-mtls.md)
+secrets:
+  mtls_ca: { file: ./.secrets/mtls/ca.crt }
+  mtls_password: { file: ./.secrets/mtls/password }
+  pix-manager_crt: { file: ./.secrets/mtls/pix-manager.crt }
+  pix-manager_key: { file: ./.secrets/mtls/pix-manager.key }
+  core-ledger_crt: { file: ./.secrets/mtls/core-ledger.crt }
+  core-ledger_key: { file: ./.secrets/mtls/core-ledger.key }
+  dict-gateway_crt: { file: ./.secrets/mtls/dict-gateway.crt }
+  dict-gateway_key: { file: ./.secrets/mtls/dict-gateway.key }
+  spi-gateway_crt: { file: ./.secrets/mtls/spi-gateway.crt }
+  spi-gateway_key: { file: ./.secrets/mtls/spi-gateway.key }
+  utilitarios_crt: { file: ./.secrets/mtls/utilitarios.crt }
+  utilitarios_key: { file: ./.secrets/mtls/utilitarios.key }
+  operator_crt: { file: ./.secrets/mtls/operator.crt }
+  operator_key: { file: ./.secrets/mtls/operator.key }
+

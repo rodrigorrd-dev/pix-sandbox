@@ -1,0 +1,7 @@
+# Perfil prd: Simulador: a aplicação se recusa a subir neste perfil (SimulatorGuard).
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
+  tracing:
+    sampling:
+      probability: 0.1

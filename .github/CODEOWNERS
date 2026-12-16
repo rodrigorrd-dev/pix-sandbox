@@ -1,0 +1,6 @@
+# Revisão obrigatória (exige "Require review from Code Owners" na branch protegida).
+*                  @rodrigorrd-dev
+/contracts/        @rodrigorrd-dev
+/docs/specs/       @rodrigorrd-dev
+/.github/          @rodrigorrd-dev
+/docker-compose.yml @rodrigorrd-dev

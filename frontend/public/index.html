@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pix — bancada de testes</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Pix — bancada de testes</h1>
+      <p class="muted">Só desenvolvimento. Dinheiro, contas e Banco Central são simulados.</p>
+    </div>
+    <ul id="health" class="health" aria-label="Serviços"></ul>
+  </header>
+
+  <main>
+    <section class="accounts" id="accounts" aria-label="Contas"></section>
+
+    <section class="card wide">
+      <div class="row between">
+        <h2>Fluxo completo</h2>
+        <button id="run-flow" type="button">Rodar tudo</button>
+      </div>
+      <p id="flow-summary" class="muted" role="status">13 etapas: chaves, envio, recebimento, cobrança, webhook, devolução, agendado, MED, automático e recusas.</p>
+      <ol id="flow-steps" class="steps"></ol>
+    </section>
+
+    <section class="card">
+      <h2>Enviar Pix</h2>
+      <form id="send">
+        <label>De <select name="payer"></select></label>
+        <label>Como
+          <select name="method">
+            <option value="KEY">Chave (e-mail)</option>
+            <option value="QR_STATIC">Copia e cola (QR estático)</option>
+          </select>
+        </label>
+        <label>Chave de destino <input name="key" value="minha.conta@example.com" required></label>
+        <label>Valor (R$) <input name="amount" type="number" min="0.01" step="0.01" value="10.00" required></label>
+        <p class="muted">Gatilhos: 88.88 rejeitado pelo SPI · 99.99 sem saldo · 66.66 conta bloqueada.</p>
+        <button>Enviar</button>
+      </form>
+      <output form="send" id="send-result"></output>
+    </section>
+
+    <section class="card">
+      <h2>Receber de outro banco</h2>
+      <form id="receive">
+        <label>Para <select name="account"></select></label>
+        <label>Valor (R$) <input name="amount" type="number" min="0.01" step="0.01" value="25.00" required></label>
+        <button>Simular recebimento</button>
+      </form>
+      <output form="receive" id="receive-result"></output>
+    </section>
+
+    <section class="card">
+      <h2>Cobrança e devolução</h2>
+      <p class="muted">Na conta do pagador (a única que o client parceiro de dev enxerga).</p>
+      <form id="charge">
+        <label>Valor (R$) <input name="amount" type="number" min="0.01" step="0.01" value="42.00" required></label>
+        <button>Criar cobrança e pagar</button>
+      </form>
+      <output form="charge" id="charge-result"></output>
+      <form id="refund">
+        <label>endToEndId recebido <input name="e2e" required></label>
+        <label>Devolver (R$) <input name="amount" type="number" min="0.01" step="0.01" value="5.00" required></label>
+        <button>Devolver</button>
+      </form>
+      <output form="refund" id="refund-result"></output>
+    </section>
+
+    <section class="card wide">
+      <h2>Chamadas feitas</h2>
+      <ol id="calls" class="calls" reversed></ol>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

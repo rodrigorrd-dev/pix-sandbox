@@ -1,0 +1,14 @@
+# Perfil local: SOMENTE desenvolvimento. Valores de exemplo, jamais usar fora daqui.
+pix:
+  utilities:
+    ispb: ${PIX_ISPB:12345678}
+    webhook-signing-key-base64: ${PIX_WEBHOOK_SIGNING_KEY:ZGV2LXdlYmhvb2stc2lnbmluZy1rZXktMzItYnl0ZXMhIQ==}
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+management:
+  tracing:
+    sampling:
+      probability: 1.0

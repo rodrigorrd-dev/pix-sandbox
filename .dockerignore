@@ -1,0 +1,14 @@
+# Contexto das imagens das peças: só contracts/avro e services/
+**/target/
+.git/
+.github/
+.secrets/
+.env
+.env.*
+*.pem
+*.key
+docs/
+docker/
+frontend/
+compose/
+scripts/

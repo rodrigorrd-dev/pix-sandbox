@@ -1,0 +1,167 @@
+# CI do pix-sandbox. Nada é publicado: são peças de desenvolvimento.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main, develop, 'release/**', 'hotfix/**']
+  schedule:
+    - cron: '0 6 * * *'        # noturno (06:00 UTC): ponta a ponta com o ms-pix-manager
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/develop' }}
+
+jobs:
+  services:                    # unit + ArchUnit + IT + mTLS + gate de cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ms-core-ledger, ms-dict-gateway, ms-spi-gateway, ms-utilitarios-pix]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - run: mvn -B -f services/${{ matrix.service }}/pom.xml verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm test
+        working-directory: frontend
+
+  ops:                         # compose combinado com o do ms, e contrato copiado
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MS_PIX_MANAGER_DIR: ${{ github.workspace }}/ms-pix-manager
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: rodrigorrd-dev/ms-pix-manager
+          ref: ${{ vars.MS_REF || 'main' }}
+          path: ms-pix-manager
+      - name: Compose válido
+        run: docker compose config -q
+      - name: Contrato de eventos igual ao do ms (só avisa)
+        run: ./scripts/sync-contracts.sh --check || echo "::warning::contracts/avro difere do ms-pix-manager; rode scripts/sync-contracts.sh"
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy — dependências, segredos e misconfig (falha em HIGH/CRITICAL com correção disponível)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          skip-dirs: docs
+          skip-files: docker/mocks/dev-key.pem   # chave autoassinada SÓ de dev do receptor fictício
+      - name: SAST — Semgrep (Java, JavaScript e OWASP Top 10)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.97.0 \
+            sh -c 'semgrep scan --config p/java --config p/javascript --config p/owasp-top-ten --error --metrics=off services/*/src/main frontend/src frontend/public'
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Gitleaks — segredos em todo o histórico
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
+            detect --source /repo --redact --no-banner --verbose
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - uses: github/codeql-action/init@v3
+        with: { languages: java-kotlin, build-mode: manual }
+      - name: Compila as peças
+        run: for pom in services/*/pom.xml; do mvn -B -Dmaven.test.skip=true -f "$pom" package; done
+      - uses: github/codeql-action/analyze@v3
+
+  image:
+    needs: [security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: ms-core-ledger, context: '.', file: services/Dockerfile }
+          - { name: ms-dict-gateway, context: '.', file: services/Dockerfile }
+          - { name: ms-spi-gateway, context: '.', file: services/Dockerfile }
+          - { name: ms-utilitarios-pix, context: '.', file: services/Dockerfile }
+          - { name: pix-front-web, context: frontend, file: frontend/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (sem push)
+        run: docker build -f ${{ matrix.file }} --build-arg SERVICE=${{ matrix.name }} -t ${{ matrix.name }}:ci ${{ matrix.context }}
+      - name: Trivy — imagem (HIGH/CRITICAL com correção)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ matrix.name }}:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  nightly:                     # exige um ms-pix-manager com o perfil mtls; aponte outra branch pela variável MS_REF
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MS_PIX_MANAGER_DIR: ${{ github.workspace }}/ms-pix-manager
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: rodrigorrd-dev/ms-pix-manager
+          ref: ${{ vars.MS_REF || 'main' }}
+          path: ms-pix-manager
+      - name: Ambiente completo e ponta a ponta
+        run: |
+          ./up.sh
+          timeout 600 bash -c 'until curl -sf localhost:8088/actuator/health >/dev/null && curl -sf localhost:18000/health >/dev/null; do sleep 5; done'
+          python3 scripts/demo-flow.py
+          python3 scripts/e2e-pix.py
+          npm --prefix frontend run flow
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs --tail=200 app core-ledger dict-gateway spi-gateway utilitarios web

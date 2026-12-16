@@ -1,0 +1,29 @@
+# Build
+target/
+build/
+*.class
+*.log
+node_modules/
+
+# IDEs e sistema
+.idea/
+*.iml
+.vscode/
+.claude/
+.DS_Store
+*.swp
+__pycache__/
+*.pyc
+
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!docker/mocks/dev-cert.pem
+!docker/mocks/dev-key.pem
+.secrets/
+
+# clone do ms feito pelo CI
+/ms-pix-manager/

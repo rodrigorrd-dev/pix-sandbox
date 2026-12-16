@@ -1,0 +1,20 @@
+# Perfil local: SOMENTE desenvolvimento. Valores de exemplo, jamais usar fora daqui.
+spring:
+  datasource:
+    password: ${DB_PASSWORD:pix_local_only}
+pix:
+  ledger:
+    simulations: ${LEDGER_SIMULATIONS:true}      # gatilhos 99.99 / 66.66 / 50.50
+  kafka:
+    auto-register-schemas: true
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+springwolf:
+  enabled: true
+management:
+  tracing:
+    sampling:
+      probability: 1.0
