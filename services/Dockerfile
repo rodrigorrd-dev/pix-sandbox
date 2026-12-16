@@ -9,7 +9,7 @@ COPY services/${SERVICE} services/${SERVICE}
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q -f services/${SERVICE}/pom.xml -Dmaven.test.skip=true package \
  && cp services/${SERVICE}/target/app.jar /build/app.jar
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN apk upgrade --no-cache && addgroup -S pix && adduser -S pix -G pix
 WORKDIR /app
 COPY --from=build /build/app.jar app.jar
