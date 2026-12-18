@@ -5,6 +5,7 @@ services:
     profiles: [mocks-do-ms]        # os mocks Python do ms ficam de fora: o ms-utilitarios-pix assume o nome `mocks` na rede
 
   app:
+    restart: on-failure:10          # o padrão do ms (unless-stopped) reinicia sem parar se Postgres/Kafka caírem
     depends_on: !override
       postgres: { condition: service_healthy }
       kafka: { condition: service_healthy }
