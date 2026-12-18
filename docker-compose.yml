@@ -60,7 +60,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    restart: unless-stopped
+    restart: on-failure:10   # não fica em loop se Postgres/Kafka caírem
 
   dict-gateway:
     build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: ms-dict-gateway } }
@@ -86,7 +86,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    restart: unless-stopped
+    restart: on-failure:10   # não fica em loop se Postgres/Kafka caírem
 
   spi-gateway:
     build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: ms-spi-gateway } }
@@ -116,7 +116,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    restart: unless-stopped
+    restart: on-failure:10   # não fica em loop se Postgres/Kafka caírem
 
   utilitarios:
     build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: ms-utilitarios-pix } }
@@ -152,7 +152,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    restart: unless-stopped
+    restart: on-failure:10   # não fica em loop se Postgres/Kafka caírem
 
   web:                                                 # tela de teste do fluxo (SÓ DEV, docs/specs/06-front-web.md)
     build: ./frontend
@@ -181,7 +181,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
-    restart: unless-stopped
+    restart: on-failure:10   # não fica em loop se Postgres/Kafka caírem
 
 # Pares de chaves do mTLS, gerados por scripts/gen-mtls-certs.sh (SÓ dev; docs/specs/05-mtls.md)
 secrets:
