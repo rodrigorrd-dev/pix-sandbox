@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Imagem das peças simuladas. Contexto = raiz do repositório (os serviços compilam os .avsc de contracts/avro).
 #   docker build -f services/Dockerfile --build-arg SERVICE=ms-core-ledger .
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 ARG SERVICE
 WORKDIR /build
 COPY contracts/avro contracts/avro
